@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "arena-script-runner",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-14",
+  // Files (from @cloudflare/sandbox) needs node:os.
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "RUN_TIMEOUT_SECONDS": "10",
+    "MAX_OUTPUT_CHARACTERS": "10000"
+  },
+  // RUNNER_TOKEN is a secret: `npx wrangler secret put RUNNER_TOKEN` (and .dev.vars locally).
+  "durable_objects": {
+    "bindings": [{ "name": "SCRIPT_RUNNER", "class_name": "ScriptRunner" }]
+  },
+  "containers": [
+    {
+      "class_name": "ScriptRunner",
+      "scheduling_policy": "durable_object",
+      "images": { "runner": { "dockerfile": "./Dockerfile" } }
+    }
+  ],
+  "exports": {
+    "ScriptRunner": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "observability": { "enabled": true }
+}
